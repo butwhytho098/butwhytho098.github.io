@@ -18,7 +18,7 @@
   <div id="lock" hidden>
     <button id="lock-hit" type="button" aria-describedby="lock-help">
       <span class="lock-title">Test the controls</span>
-      <span id="lock-help">Tap, or press Space, when the needle crosses the yellow gate</span>
+      <span id="lock-help">Tap, or press Space, when the needle crosses the coloured gate</span>
     </button>
     <p id="lock-status" role="status"></p>
     <button id="lock-skip" type="button">Skip intro</button>
@@ -47,6 +47,28 @@
     <section id="journey" aria-label="Career tour">
       <div class="captions">
         <article class="stop">
+          <h2>APU campus</h2>
+          <p class="lede">BSc (Hons) Computer Science, specialising in Cyber Security. July 2024 to July 2027.</p>
+          <p class="figure"><strong>3.77</strong> current CGPA</p>
+          <ul class="plain">
+            <li>APU Malaysian Scholarship</li>
+            <li>Vice Chancellor's List</li>
+            <li>Foundation in Computing, CGPA 3.82</li>
+          </ul>
+        </article>
+        <article class="stop">
+          <h2>CTF arena</h2>
+          <p class="lede">Six competitions, one flag each. Seeing how systems break helps me judge whether a control would hold.</p>
+          <ol class="cues">
+            <li>CYNX CTF</li>
+            <li>SunCTF</li>
+            <li>Siber Siaga</li>
+            <li>BattleOfHackers 2025</li>
+            <li>BarqSec CTF</li>
+            <li>Intervarsity Forensics Challenge</li>
+          </ol>
+        </article>
+        <article class="stop">
           <h2>Cloud risk assessment</h2>
           <p class="lede">At EY, I evaluated a financial institution's cloud governance against BNM RMiT Appendix 10.</p>
           <ol class="cues">
@@ -73,28 +95,6 @@
             <li>Disaster Recovery Plans reviewed</li>
             <li>Business continuity documents reviewed</li>
             <li>Design and operation of controls assessed</li>
-          </ol>
-        </article>
-        <article class="stop">
-          <h2>APU campus</h2>
-          <p class="lede">BSc (Hons) Computer Science, specialising in Cyber Security. July 2024 to July 2027.</p>
-          <p class="figure"><strong>3.77</strong> current CGPA</p>
-          <ul class="plain">
-            <li>APU Malaysian Scholarship</li>
-            <li>Vice Chancellor's List</li>
-            <li>Foundation in Computing, CGPA 3.82</li>
-          </ul>
-        </article>
-        <article class="stop">
-          <h2>CTF arena</h2>
-          <p class="lede">Six competitions, one flag each. Seeing how systems break helps me judge whether a control would hold.</p>
-          <ol class="cues">
-            <li>CYNX CTF</li>
-            <li>SunCTF</li>
-            <li>Siber Siaga</li>
-            <li>BattleOfHackers 2025</li>
-            <li>BarqSec CTF</li>
-            <li>Intervarsity Forensics Challenge</li>
           </ol>
         </article>
       </div>
@@ -147,6 +147,9 @@
       </p>
     </section>
   </main>
+
+  <!-- Preview only: remove once a colour is chosen -->
+  <div id="swatches" role="group" aria-label="Preview accent colours" hidden></div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
