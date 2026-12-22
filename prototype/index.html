@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0c0c0b">
+  <title>Sau Cheng Hao, cybersecurity student</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0c0b'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ffc800' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#end">Skip to contact</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <div id="lock" hidden>
+    <button id="lock-hit" type="button" aria-describedby="lock-help">
+      <span class="lock-title">Crack the lock</span>
+      <span id="lock-help">Tap, or press Space, when the needle crosses the yellow gate</span>
+    </button>
+    <p id="lock-status" role="status"></p>
+    <button id="lock-skip" type="button">Skip intro</button>
+  </div>
+
+  <header id="bar">
+    <a href="#top">Sau Cheng Hao</a>
+    <p id="clearance">Clearance <span id="level">1</span></p>
+    <a href="#end">Skip the tour</a>
+  </header>
+
+  <main>
+    <section id="top" class="hero">
+      <h1 class="name">
+        <span class="row">Sau</span>
+        <span class="row">Cheng</span>
+        <span class="row">Hao</span>
+      </h1>
+      <p class="hero-about">Cybersecurity student at Asia Pacific University. Interned at EY from May to August 2026, reviewing cloud and IT controls.</p>
+      <a class="hero-go" href="#journey">Start the tour</a>
+    </section>
+
+    <section id="journey" aria-label="Career tour">
+      <div class="captions">
+        <article class="stop" data-stop="0">
+          <h2>APU campus</h2>
+          <p class="lede">BSc (Hons) Computer Science, specialising in Cyber Security</p>
+          <p class="figure"><strong>3.77</strong> current CGPA</p>
+          <ul class="plain">
+            <li>APU Malaysian Scholarship</li>
+            <li>Vice Chancellor's List</li>
+            <li>July 2024 to July 2027, Kuala Lumpur</li>
+          </ul>
+        </article>
+        <article class="stop" data-stop="1">
+          <h2>CTF arena</h2>
+          <p class="lede">Six competitions, one flag each. Forensics, Wireshark, Python and Linux under a running clock.</p>
+          <ol class="flags">
+            <li>CYNX CTF</li>
+            <li>SunCTF</li>
+            <li>Siber Siaga</li>
+            <li>BattleOfHackers 2025</li>
+            <li>BarqSec CTF</li>
+            <li>Intervarsity Forensics Challenge</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="end">
+      <h2>Three rooms are still sealed</h2>
+      <ul class="sealed">
+        <li><span>Cloud data centre</span> EY cloud risk assessment</li>
+        <li><span>Bank</span> EY regulatory audit support</li>
+        <li><span>Insurance office</span> EY controls fieldwork</li>
+      </ul>
+      <p class="contact">
+        <a href="mailto:chenghao2468@gmail.com">Email me</a>
+        <a href="https://www.linkedin.com/in/sau-cheng-hao" rel="noopener">LinkedIn</a>
+        <button id="replay" type="button" hidden>Replay the intro</button>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
