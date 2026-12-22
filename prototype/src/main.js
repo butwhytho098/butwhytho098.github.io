@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createVault } from './vault.js';
 import { createJourney } from './journey.js';
-import { clamp, reduced } from './util.js';
+import { clamp, reduced, setAccent } from './util.js';
 import resumeUrl from './Resume_Sau_Cheng_Hao.pdf?url';
 
 const $ = (s) => document.querySelector(s);
@@ -130,6 +130,24 @@ function start() {
     vault?.resize(innerWidth / innerHeight);
     journey.resize(innerWidth, innerHeight);
   };
+
+  /* Colour preview */
+  const ACCENTS = { 'Hazard yellow': 0xffc800, 'Signal orange': 0xff6b2c, 'Audit green': 0x3ad48a, 'Seal red': 0xff4f42, 'Vault copper': 0xe3a06a, 'Ice blue': 0x9cc9ff };
+  const swatches = $('#swatches');
+  swatches.hidden = false;
+  for (const [label, hex] of Object.entries(ACCENTS)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.setAttribute('aria-pressed', hex === 0xffc800);
+    b.style.background = `#${hex.toString(16)}`;
+    b.addEventListener('click', () => {
+      setAccent(hex, [journey.scene, ...(vault ? [vault.scene] : [])]);
+      [...swatches.children].forEach((o) => o.setAttribute('aria-pressed', o === b));
+    });
+    swatches.append(b);
+  }
 
   /* Lock */
   const lock = $('#lock'), status = $('#lock-status'), hit = $('#lock-hit');

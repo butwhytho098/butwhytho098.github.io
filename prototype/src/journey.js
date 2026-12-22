@@ -25,9 +25,9 @@ export function createJourney(small, cueCounts) {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const stops = [cloud(), bank(), insurer(), campus(), arena()];
+  const stops = [campus(), arena(), cloud(), bank(), insurer()];
   const N = stops.length, length = N * DWELL + (N - 1) * TRAVEL;
-  const entry = stops.map((_, i) => (i === 3 ? 1.2 : 0));     // the campus path is off centre
+  const entry = stops.map((_, i) => (i === 0 ? 1.2 : 0));     // the campus path is off centre
   stops.forEach((s, i) => { s.group.position.copy(STEP).multiplyScalar(i); scene.add(s.group); });
 
   // The data cable
@@ -42,7 +42,7 @@ export function createJourney(small, cueCounts) {
   };
   // from and to are scroll positions in vh. Each leg leaves a side edge and arrives at the next front path.
   const cables = [
-    cable([v(14, 60), v(8, 40), v(-1, 26), v(0, 15), v(0, HALF)], -40, 8),
+    cable([v(14, 60), v(8, 40), v(-1, 26), v(entry[0], 15), v(entry[0], HALF)], -40, 8),
     ...stops.slice(1).map((_, n) => {
       const p = (x, z) => v(x + STEP.x * n, z + STEP.z * n), e = STEP.x + entry[n + 1];
       return cable([p(HALF, 4.6), p(13, 5), p(19, 9), p(28, 9), p(e, 5), p(e, -5), p(e, STEP.z + HALF)], n * LEG + DWELL * 0.85, (n + 1) * LEG - 12);
