@@ -150,6 +150,7 @@ export function createVault(env) {
 
   return {
     scene, camera, aligned,
+    hits: () => state.hits,
     /** Returns 'hit', 'miss' or 'open'. */
     attempt() {
       if (!state.spinning) return 'open';
