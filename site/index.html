@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0c0c0b">
+  <title>Sau Cheng Hao, cybersecurity and GRC</title>
+  <meta name="description" content="Cybersecurity student pursuing governance, risk and compliance. Former EY cybersecurity intern: cloud risk assessment, regulatory audit support and IT controls attestation.">
+  <link rel="canonical" href="https://butwhytho098.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://butwhytho098.github.io/">
+  <meta property="og:title" content="Sau Cheng Hao, cybersecurity and GRC">
+  <meta property="og:description" content="Step inside the vault: cloud risk assessment, regulatory audit support and IT controls work, told in 3D.">
+  <meta property="og:image" content="https://butwhytho098.github.io/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sau Cheng Hao in large black type on yellow">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#method">Skip the tour</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <div id="lock" hidden>
+    <button id="lock-hit" type="button" aria-describedby="lock-help">
+      <span class="lock-title">Test the controls</span>
+      <span id="lock-help">Tap, or press Space, when the needle crosses the yellow gate</span>
+    </button>
+    <p id="lock-status" role="status"></p>
+    <button id="lock-skip" type="button">Skip intro</button>
+  </div>
+
+  <header id="bar">
+    <a href="#top">Sau Cheng Hao</a>
+    <p id="clearance">Clearance <span id="level">1</span></p>
+    <a href="#method">Skip the tour</a>
+  </header>
+
+  <main>
+    <section id="top" class="hero">
+      <h1 class="name">
+        <span class="row">Sau</span>
+        <span class="row">Cheng</span>
+        <span class="row">Hao</span>
+      </h1>
+      <p class="hero-about"><strong>Pursuing a career in governance, risk and compliance.</strong></p>
+      <p class="hero-links">
+        <a class="hero-go" href="#journey">Start the tour</a>
+        <a class="resume" href="./Resume_Sau_Cheng_Hao.pdf" download>Download resume</a>
+      </p>
+    </section>
+
+    <section id="journey" aria-label="Career tour">
+      <div class="captions">
+        <article class="stop">
+          <h2>Degree at APU</h2>
+          <p class="lede">BSc (Hons) Computer Science, specialising in Cyber Security. July 2024 to July 2027.</p>
+          <p class="figure"><strong>3.77</strong> current CGPA</p>
+          <ul class="plain">
+            <li>APU Malaysian Scholarship</li>
+            <li>Vice Chancellor's List</li>
+            <li>Foundation in Computing, CGPA 3.82</li>
+          </ul>
+        </article>
+        <article class="stop">
+          <h2>CTF competitions</h2>
+          <p class="lede">One flag for each competition. Seeing how systems break helps me judge whether a control would hold.</p>
+          <ol class="cues">
+            <li>CYNX CTF</li>
+            <li>SunCTF</li>
+            <li>Siber Siaga</li>
+            <li>BattleOfHackers 2025</li>
+            <li>BarqSec CTF</li>
+            <li>Intervarsity Forensics Challenge</li>
+          </ol>
+        </article>
+        <article class="stop">
+          <h2>Cloud risk assessment</h2>
+          <p class="lede">At EY, I evaluated a financial institution's cloud governance against BNM RMiT Appendix 10.</p>
+          <ol class="cues">
+            <li>10+ internal policy documents mapped</li>
+            <li>Evidence assessed against Parts A and B</li>
+            <li>Compliance gaps identified</li>
+            <li>Findings to inform remediation priorities</li>
+          </ol>
+        </article>
+        <article class="stop">
+          <h2>Regulatory audit support</h2>
+          <p class="lede">At EY, I helped a financial institution prepare for audit against BNM RMiT Section B and the NACSA Cybersecurity Code of Practice.</p>
+          <ol class="cues">
+            <li>Requirements analysed clause by clause</li>
+            <li>Expected controls defined for each</li>
+            <li>Evidence requirements set out</li>
+          </ol>
+        </article>
+        <article class="stop">
+          <h2>IT controls attestation</h2>
+          <p class="lede">At EY, I did on-site fieldwork at an insurance company, assessing controls against BNM RMiT Appendix 7 Part D.</p>
+          <ol class="cues">
+            <li>IT policies reviewed</li>
+            <li>Disaster Recovery Plans reviewed</li>
+            <li>Business continuity documents reviewed</li>
+            <li>Design and operation of controls assessed</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>From requirement to evidence</h2>
+      <p class="method-intro">This is how I work through a requirement. Pick a topic.</p>
+      <div class="topics" role="group" aria-label="Topic">
+        <button type="button" aria-pressed="true" data-topic="access">Access control</button>
+        <button type="button" aria-pressed="false" data-topic="continuity">Business continuity</button>
+        <button type="button" aria-pressed="false" data-topic="cloud">Cloud services</button>
+      </div>
+      <ol class="chain" aria-live="polite">
+        <li><h3>Requirement</h3><p data-part="0">Only authorised people can reach critical systems.</p></li>
+        <li><h3>Expected control</h3><p data-part="1">Access is approved before it is granted, reviewed on a schedule, and removed when someone leaves.</p></li>
+        <li><h3>Evidence</h3><p data-part="2">Approval records, the latest access review with sign-off, and a leavers list matched to disabled accounts.</p></li>
+        <li><h3>What I would test</h3><p data-part="3">Pick a sample of leavers. Was each account disabled on time?</p></li>
+      </ol>
+      <p class="note">Simplified examples I use to explain the approach. They are not client work or quotes from a regulation.</p>
+    </section>
+
+    <section id="end">
+      <h2>Looking for a role in GRC</h2>
+      <div class="skills">
+        <div class="lead">
+          <h3>Governance, risk and compliance</h3>
+          <ul>
+            <li>BNM RMiT</li>
+            <li>NACSA Code of Practice</li>
+            <li>IT controls assessment</li>
+            <li>Cloud governance review</li>
+            <li>Audit workplans</li>
+            <li>Evidence mapping</li>
+          </ul>
+        </div>
+        <dl>
+          <div><dt>Consulting</dt><dd>Regulatory document review, client slides and meeting minutes, workplan documentation</dd></div>
+          <div><dt>Technical</dt><dd>Kali Linux, Wireshark, Nmap, Autopsy, Volatility, Binwalk, RHEL, Cisco Packet Tracer</dd></div>
+          <div><dt>Training</dt><dd>Red Hat System Administration I and II (RH124, RH134). Cisco CCNA: Introduction to Networks; Switching, Routing, and Wireless Essentials</dd></div>
+          <div><dt>Community</dt><dd>Marketing Specialist, FSEC-SS Cybersecurity Club, 2026 to 2027</dd></div>
+          <div><dt>Languages</dt><dd>English, Bahasa Malaysia, Mandarin</dd></div>
+        </dl>
+      </div>
+      <p class="contact">
+        <a href="mailto:chenghao2468@gmail.com">Email me</a>
+        <a class="resume" href="./Resume_Sau_Cheng_Hao.pdf" download>Download resume</a>
+        <a href="https://www.linkedin.com/in/sau-cheng-hao" rel="noopener">LinkedIn</a>
+        <button id="replay" type="button" hidden>Replay the intro</button>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
