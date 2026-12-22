@@ -4,7 +4,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createVault } from './vault.js';
 import { createJourney } from './journey.js';
 import { clamp, reduced } from './util.js';
-import resumeUrl from './Resume_Sau_Cheng_Hao.pdf?url';
 
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
@@ -13,8 +12,6 @@ const hero = $('#top'), journeyEl = $('#journey'), afterEl = $('#method');
 const stops = [...document.querySelectorAll('.stop')];
 const cueItems = stops.map((s) => [...s.querySelectorAll('.cues li')]);
 const pointer = { x: 0, y: 0, tx: 0, ty: 0, px: -1, py: -1 };
-
-document.querySelectorAll('.resume').forEach((a) => { a.href = resumeUrl; a.hidden = false; });
 
 /* ---------- Requirement to evidence ---------- */
 const TOPICS = {
