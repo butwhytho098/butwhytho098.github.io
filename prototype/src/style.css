@@ -116,12 +116,6 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
 .contact > :first-child, .contact > :hover { background: var(--ink); color: var(--hazard); }
 .contact > [hidden] { display: none; }
 
-/* ---------- Colour preview ---------- */
-#swatches { position: fixed; z-index: 15; right: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: 4px; padding: 6px; background: var(--ink); border: 1px solid #ffffff40; }
-#swatches[hidden] { display: none; }
-#swatches button { width: 28px; height: 28px; border: 3px solid var(--ink); }
-#swatches [aria-pressed='true'] { outline: 2px solid var(--bone); outline-offset: -1px; }
-
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .hero { align-content: space-between; gap: 28px; }
   .name { font-size: min(18svh, 18.5vw); row-gap: 2.5svh; }
