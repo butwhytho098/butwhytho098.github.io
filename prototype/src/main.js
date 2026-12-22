@@ -3,15 +3,43 @@ import gsap from 'gsap';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createVault } from './vault.js';
 import { createJourney } from './journey.js';
-import { clamp, span, smooth, reduced } from './util.js';
+import { clamp, reduced } from './util.js';
+import resumeUrl from './Resume_Sau_Cheng_Hao.pdf?url';
 
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 const canvas = $('#stage'), bar = $('#bar'), level = $('#level');
-const hero = $('#top'), journeyEl = $('#journey'), endEl = $('#end');
+const hero = $('#top'), journeyEl = $('#journey'), afterEl = $('#method');
 const stops = [...document.querySelectorAll('.stop')];
-const flagItems = [...document.querySelectorAll('.flags li')];
+const cueItems = stops.map((s) => [...s.querySelectorAll('.cues li')]);
 const pointer = { x: 0, y: 0, tx: 0, ty: 0, px: -1, py: -1 };
+
+document.querySelectorAll('.resume').forEach((a) => { a.href = resumeUrl; a.hidden = false; });
+
+/* ---------- Requirement to evidence ---------- */
+const TOPICS = {
+  access: null,   // filled from the page
+  continuity: [
+    'Critical services keep running, or recover in time, when something fails.',
+    'Recovery targets are set for each critical system, and the recovery plan is tested regularly.',
+    'The approved plan, the business impact analysis, and the last test report with its follow-up actions.',
+    'Compare the recovery time achieved in the last test with the target. Was any miss followed up?',
+  ],
+  cloud: [
+    'Risks of using a cloud provider are understood and managed before and after moving.',
+    'A risk assessment is approved before onboarding, and each security responsibility has a named owner.',
+    'The signed risk assessment, the shared responsibility matrix, and the provider\'s independent assurance reports.',
+    'Take one responsibility that belongs to the customer. Who owns it, and can they show it is being done?',
+  ],
+};
+const chain = [...document.querySelectorAll('.chain p')];
+TOPICS.access = chain.map((p) => p.textContent);
+const topicButtons = [...document.querySelectorAll('.topics button')];
+topicButtons.forEach((b) => b.addEventListener('click', () => {
+  topicButtons.forEach((o) => o.setAttribute('aria-pressed', o === b));
+  chain.forEach((p, i) => { p.textContent = TOPICS[b.dataset.topic][i]; });
+  if (!reduced) gsap.fromTo(chain, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.55, stagger: 0.14, ease: 'power2.out', overwrite: true });
+}));
 
 /* ---------- Name: each letter stretches near the pointer ---------- */
 const name = $('.name');
@@ -93,7 +121,8 @@ function start() {
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
 
-  const journey = createJourney(small);
+  const journey = createJourney(small, cueItems.map((c) => c.length));
+  root.style.setProperty('--tour', `${journey.length + 100}vh`);
   let vault = null, opening = null, progress = 0;
 
   const resize = () => {
@@ -129,7 +158,7 @@ function start() {
   }
   function openVault() {
     hit.hidden = true;
-    status.textContent = 'Access granted';
+    status.textContent = '3 of 3 tested. Access granted';
     nameState.base = 0;
     letters.forEach((l) => { l.v = 0; });
     opening = vault.open(() => root.classList.add('opening'));
@@ -139,7 +168,7 @@ function start() {
     if (!vault || opening) return;
     const r = vault.attempt();
     if (r === 'open') openVault();
-    else status.textContent = r === 'hit' ? 'Tumbler set. Again.' : 'Missed. The gate just got wider.';
+    else status.textContent = r === 'hit' ? `${vault.hits()} of 3 tested. Again.` : 'Exception noted. The gate just got wider.';
   });
   $('#lock-skip').addEventListener('click', () => { hit.hidden = false; nameState.base = 1; enter(); });
   const replay = $('#replay');
@@ -173,10 +202,10 @@ function start() {
       return;
     }
 
-    const j = journeyEl.getBoundingClientRect(), e = endEl.getBoundingClientRect();
+    const j = journeyEl.getBoundingClientRect(), e = afterEl.getBoundingClientRect();
     const mid = 32;
     bar.dataset.on = j.top <= mid && e.top > mid ? 'dark' : 'light';
-    bar.classList.toggle('away', scrollY > 24 && j.top > mid);   // keep clear of the big type
+    bar.classList.toggle('away', (scrollY > 24 && j.top > mid) || e.top < -24);   // keep clear of the big type
     if (hero.getBoundingClientRect().bottom > 0 && !reduced) updateName(time);
 
     const visible = j.top < innerHeight && e.top > 0;
@@ -187,21 +216,16 @@ function start() {
     const goal = clamp(-j.top / (j.height - innerHeight));
     progress = reduced ? goal : progress + (goal - progress) * (1 - Math.exp(-dt * 7));
 
-    const raised = journey.update(progress, time, reduced ? { x: 0, y: 0 } : pointer, reduced);
-    const show = [
-      smooth(span(progress, 0.05, 0.1)) * (1 - smooth(span(progress, 0.4, 0.45))),
-      smooth(span(progress, 0.6, 0.66)),
-    ];
-    if (reduced) { show[0] = Number(progress <= 0.52); show[1] = 1 - show[0]; }
+    const { show, raised, at } = journey.update(progress, time, reduced ? { x: 0, y: 0 } : pointer, reduced);
     stops.forEach((s, i) => {
       s.style.setProperty('--o', show[i].toFixed(3));
       s.style.setProperty('--y', reduced ? '0px' : `${((1 - show[i]) * 40).toFixed(1)}px`);
       const on = show[i] > 0.15;
       if (on && !headings[i].on && !reduced) decode(headings[i]);
       headings[i].on = on;
+      cueItems[i].forEach((li, c) => li.classList.toggle('up', raised[i] > c + 0.3));
     });
-    flagItems.forEach((li, i) => li.classList.toggle('up', raised > i + 0.3));
-    const lv = String(progress > 0.62 ? 3 : progress > 0.05 ? 2 : 1);
+    const lv = String(at + 1);
     if (level.textContent !== lv) level.textContent = lv;
 
     renderer.render(journey.scene, journey.camera);
