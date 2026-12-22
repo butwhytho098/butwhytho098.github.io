@@ -1,1061 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sau Cheng Hao | Cybersecurity Portfolio</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <!-- Professional Icons: Phosphor -->
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  
-  <style>
-    :root {
-      --bg-dark: #050a14;
-      --bg-card: rgba(18, 26, 43, 0.7);
-      --text-main: #e5e9f0;
-      --text-muted: #94a3b8;
-      --accent-cyan: #38bdf8;
-      --accent-purple: #a78bfa;
-      --accent-glow: rgba(56, 189, 248, 0.3);
-      --border-color: rgba(56, 189, 248, 0.15);
-      --nav-height: 70px;
-      --success: #10b981;
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    
-    html { 
-      scroll-behavior: smooth; 
-      font-size: 16px;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.6;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* --- Custom Scrollbar --- */
-    ::-webkit-scrollbar {
-      width: 10px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: var(--bg-dark);
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: rgba(56, 189, 248, 0.2);
-      border-radius: 5px;
-      border: 2px solid var(--bg-dark);
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(56, 189, 248, 0.4);
-    }
-
-    /* --- Dynamic Backgrounds --- */
-    .fixed-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .grid-overlay {
-      position: absolute;
-      inset: 0;
-      background-image: 
-        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
-      background-size: 40px 40px;
-      mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(100px);
-      opacity: 0.4;
-      animation: floatOrb 20s infinite ease-in-out alternate;
-    }
-
-    .orb-1 { width: 50vw; height: 50vw; background: radial-gradient(circle, var(--accent-cyan), transparent); top: -20%; left: -20%; animation-duration: 25s; }
-    .orb-2 { width: 40vw; height: 40vw; background: radial-gradient(circle, var(--accent-purple), transparent); bottom: -10%; right: -10%; animation-duration: 30s; }
-    .orb-3 { width: 30vw; height: 30vw; background: radial-gradient(circle, #4c1d95, transparent); top: 40%; left: 40%; animation-duration: 35s; opacity: 0.2; }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(10%, 15%) scale(1.1); }
-      100% { transform: translate(-5%, -10%) scale(0.95); }
-    }
-
-    /* --- Navigation --- */
-    nav {
-      position: fixed;
-      top: 0;
-      width: 100%;
-      height: var(--nav-height);
-      background: rgba(5, 10, 20, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-color);
-      z-index: 1000;
-      transition: all 0.3s ease;
-    }
-
-    .nav-container {
-      max-width: 1200px;
-      height: 100%;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 1.25rem;
-      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: -1px;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 32px;
-    }
-
-    .nav-link {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: color 0.3s ease;
-      position: relative;
-    }
-
-    .nav-link:hover {
-      color: var(--accent-cyan);
-    }
-
-    .nav-link::after {
-      content: '';
-      position: absolute;
-      bottom: -4px;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background: var(--accent-cyan);
-      transition: width 0.3s ease;
-    }
-
-    .nav-link:hover::after {
-      width: 100%;
-    }
-
-    /* Mobile Menu Toggle */
-    .menu-toggle {
-      display: none;
-      cursor: pointer;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 1001;
-    }
-
-    .bar {
-      width: 25px;
-      height: 2px;
-      background-color: var(--text-main);
-      transition: 0.3s;
-    }
-
-    /* --- Mobile Menu --- */
-    @media (max-width: 768px) {
-      .menu-toggle { display: flex; }
-      
-      .nav-links {
-        position: fixed;
-        top: 0;
-        right: 0;
-        height: 100vh;
-        width: 70%;
-        max-width: 300px;
-        background: rgba(10, 15, 28, 0.98);
-        backdrop-filter: blur(15px);
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        transform: translateX(100%);
-        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        border-left: 1px solid var(--border-color);
-        box-shadow: -10px 0 30px rgba(0,0,0,0.5);
-      }
-
-      .nav-links.active {
-        transform: translateX(0);
-      }
-
-      .nav-links .nav-link {
-        font-size: 1.2rem;
-        padding: 10px;
-      }
-
-      /* Hamburger Animation */
-      .menu-toggle.active .bar:nth-child(1) { transform: rotate(45deg) translate(5px, 6px); }
-      .menu-toggle.active .bar:nth-child(2) { opacity: 0; }
-      .menu-toggle.active .bar:nth-child(3) { transform: rotate(-45deg) translate(5px, -6px); }
-    }
-
-    /* --- Layout Utilities --- */
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    section {
-      padding: 100px 0;
-    }
-
-    /* --- Hero Section --- */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      padding-top: var(--nav-height);
-      position: relative;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 60px;
-      align-items: center;
-    }
-
-    .hero-content h2 {
-      color: var(--accent-cyan);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.1rem;
-      margin-bottom: 20px;
-      display: inline-block;
-      padding: 8px 16px;
-      background: rgba(56, 189, 248, 0.1);
-      border-radius: 4px;
-      border: 1px solid rgba(56, 189, 248, 0.2);
-    }
-
-    .hero-content h1 {
-      font-size: 4.5rem;
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 24px;
-      background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .glitch-text {
-      position: relative;
-    }
-
-    .role-typing {
-      font-size: 1.5rem;
-      color: var(--text-muted);
-      margin-bottom: 32px;
-      min-height: 1.5em;
-    }
-
-    .role-typing span {
-      color: var(--accent-purple);
-      border-right: 2px solid var(--accent-purple);
-      animation: blink 0.75s step-end infinite;
-    }
-
-    @keyframes blink { 50% { border-color: transparent; } }
-
-    .hero-description {
-      font-size: 1.1rem;
-      color: var(--text-muted);
-      margin-bottom: 30px;
-      max-width: 540px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 40px;
-    }
-
-    .btn {
-      padding: 14px 28px;
-      border-radius: 8px;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.3s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 1rem;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-cyan), #0ea5e9);
-      color: #000;
-      border: 1px solid transparent;
-      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent-purple);
-      color: var(--accent-purple);
-      background: rgba(167, 139, 250, 0.05);
-    }
-
-    /* --- Hero Stats Grid (New) --- */
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-top: 20px;
-      max-width: 600px;
-    }
-
-    .hero-stat-item {
-      text-decoration: none;
-      background: rgba(18, 26, 43, 0.4);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 16px 12px;
-      text-align: center;
-      transition: all 0.3s ease;
-      backdrop-filter: blur(5px);
-    }
-
-    .hero-stat-item:hover {
-      transform: translateY(-5px);
-      border-color: var(--accent-cyan);
-      background: rgba(56, 189, 248, 0.05);
-      cursor: pointer;
-    }
-
-    .stat-num {
-      display: block;
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--accent-cyan);
-      line-height: 1;
-      margin-bottom: 4px;
-    }
-
-    .stat-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      font-weight: 600;
-    }
-
-    .profile-container {
-      position: relative;
-      width: 350px;
-      height: 350px;
-      margin: 0 auto;
-    }
-
-    .profile-img-box {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 4px solid rgba(56, 189, 248, 0.3);
-      position: relative;
-      z-index: 2;
-      box-shadow: 0 0 50px rgba(56, 189, 248, 0.2);
-    }
-
-    .profile-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-
-    .profile-container:hover .profile-img-box img {
-      transform: scale(1.05);
-    }
-
-    /* Rotating Ring */
-    .profile-ring {
-      position: absolute;
-      inset: -20px;
-      border-radius: 50%;
-      border: 2px dashed var(--accent-purple);
-      opacity: 0.3;
-      animation: spin 20s linear infinite;
-      z-index: 1;
-    }
-
-    @keyframes spin { 100% { transform: rotate(360deg); } }
-
-    /* Hero Mobile */
-    @media (max-width: 968px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-        text-align: center;
-        gap: 40px;
-        padding-top: 40px;
-      }
-
-      .hero-content {
-        order: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      
-      .profile-container {
-        order: 1;
-        width: 280px;
-        height: 280px;
-      }
-
-      .hero-content h1 { font-size: 3rem; }
-      .btn-group { justify-content: center; }
-      .hero-description { margin: 0 auto 32px auto; }
-      
-      .hero-stats {
-        grid-template-columns: repeat(2, 1fr);
-        width: 100%;
-      }
-    }
-
-    /* --- Cards & Grid --- */
-    .section-title {
-      font-size: 2.5rem;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    
-    .section-title::before {
-      content: '#';
-      color: var(--accent-purple);
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 24px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 32px;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .card:hover {
-      transform: translateY(-8px);
-      border-color: var(--accent-cyan);
-      box-shadow: 0 10px 40px -10px rgba(56, 189, 248, 0.15);
-    }
-
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 3px;
-      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.4s ease;
-    }
-
-    .card:hover::before {
-      transform: scaleX(1);
-    }
-
-    .card-header {
-      margin-bottom: 16px;
-    }
-
-    .card-year {
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--accent-cyan);
-      font-size: 0.85rem;
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .card h3 {
-      font-size: 1.4rem;
-      margin-bottom: 8px;
-      color: var(--text-main);
-    }
-
-    /* Professional Badge Styles */
-    .distinction-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(16, 185, 129, 0.1);
-      color: var(--success);
-      padding: 6px 12px;
-      border-radius: 99px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      border: 1px solid rgba(16, 185, 129, 0.2);
-      margin-top: 8px;
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.1);
-    }
-    
-    .distinction-badge i {
-      font-size: 1rem;
-    }
-
-    .card-subtitle {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin-bottom: 16px;
-    }
-
-    .card ul {
-      list-style: none;
-      margin-top: auto;
-    }
-
-    .card li {
-      position: relative;
-      padding-left: 20px;
-      margin-bottom: 8px;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .card li::before {
-      content: '>';
-      position: absolute;
-      left: 0;
-      color: var(--accent-purple);
-      font-weight: bold;
-    }
-
-    /* Skills Grid */
-    .skills-wrapper {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 24px;
-    }
-
-    .skill-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 24px;
-      transition: 0.3s;
-    }
-
-    .skill-card:hover {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: var(--accent-purple);
-    }
-
-    .skill-icon { 
-      font-size: 2rem; 
-      margin-bottom: 16px; 
-      display: block; 
-      color: var(--accent-cyan);
-    }
-    
-    .skill-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .tag {
-      font-size: 0.8rem;
-      padding: 4px 12px;
-      border-radius: 20px;
-      background: rgba(56, 189, 248, 0.1);
-      color: var(--accent-cyan);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-    }
-
-    /* Contact Section */
-    .contact-wrapper {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 24px;
-    }
-
-    .contact-box {
-      background: linear-gradient(145deg, rgba(18,26,43,0.8), rgba(10,15,25,0.9));
-      padding: 32px;
-      border-radius: 16px;
-      border: 1px solid var(--border-color);
-      text-align: center;
-      text-decoration: none;
-      transition: 0.3s;
-      group: hover;
-    }
-
-    .contact-box:hover {
-      transform: translateY(-5px);
-      border-color: var(--accent-cyan);
-    }
-
-    .contact-box h4 { color: var(--text-main); margin: 12px 0; font-size: 1.2rem; }
-    .contact-box p { color: var(--text-muted); font-size: 0.9rem; }
-    .contact-icon { font-size: 2.5rem; color: var(--accent-purple); }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border-color);
-      padding: 40px 0;
-      text-align: center;
-      margin-top: 80px;
-      background: rgba(5, 10, 20, 0.95);
-    }
-
-    .footer-quote {
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--accent-purple);
-      font-size: 0.9rem;
-      margin-top: 16px;
-    }
-
-    /* --- Utilities --- */
-    .fade-up {
-      opacity: 0;
-      transform: translateY(30px);
-      transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-
-    .fade-up.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 480px) {
-      .hero-content h1 { font-size: 2.5rem; }
-      .section-title { font-size: 2rem; }
-      .card { padding: 24px; }
-      .grid-3 { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0c0c0b">
+  <title>Sau Cheng Hao, cybersecurity and GRC</title>
+  <meta name="description" content="Cybersecurity student pursuing governance, risk and compliance. Former EY cybersecurity intern: cloud risk assessment, regulatory audit support and IT controls attestation.">
+  <link rel="canonical" href="https://butwhytho098.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://butwhytho098.github.io/">
+  <meta property="og:title" content="Sau Cheng Hao, cybersecurity and GRC">
+  <meta property="og:description" content="Step inside the vault: cloud risk assessment, regulatory audit support and IT controls work, told in 3D.">
+  <meta property="og:image" content="https://butwhytho098.github.io/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sau Cheng Hao in large black type on yellow">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script type="module" crossorigin src="./assets/index.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index.css">
 </head>
 <body>
+  <a class="skip-link" href="#method">Skip the tour</a>
 
-  <!-- Dynamic Background -->
-  <div class="fixed-bg">
-    <div class="grid-overlay"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+
+  <div id="lock" hidden>
+    <button id="lock-hit" type="button" aria-describedby="lock-help">
+      <span class="lock-title">Test the controls</span>
+      <span id="lock-help">Tap, or press Space, when the needle crosses the yellow gate</span>
+    </button>
+    <p id="lock-status" role="status"></p>
+    <button id="lock-skip" type="button">Skip intro</button>
   </div>
 
-  <!-- Navbar -->
-  <nav>
-    <div class="nav-container">
-      <div class="brand">&lt;SCH /&gt;</div>
-      
-      <div class="menu-toggle" id="mobile-menu">
-        <span class="bar"></span>
-        <span class="bar"></span>
-        <span class="bar"></span>
-      </div>
+  <header id="bar">
+    <a href="#top">Sau Cheng Hao</a>
+    <p id="clearance">Clearance <span id="level">1</span></p>
+    <a href="#method">Skip the tour</a>
+  </header>
 
-      <div class="nav-links">
-        <a href="#about" class="nav-link">About</a>
-        <a href="#education" class="nav-link">Education</a>
-        <a href="#experience" class="nav-link">Experience</a>
-        <a href="#skills" class="nav-link">Skills</a>
-        <a href="#certifications" class="nav-link">Certs</a>
-        <a href="#contact" class="nav-link">Contact</a>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Hero Section -->
-  <div class="container">
-    <section class="hero">
-      <div class="hero-grid">
-        <div class="hero-content fade-up">
-          <h2>Cybersecurity Student</h2>
-          <h1>Sau Cheng Hao</h1>
-          <div class="role-typing">I explore <span id="typewriter"></span></div>
-          <p class="hero-description">
-            Passionate about penetration testing, digital forensics, and securing the digital frontier. Dedicated to solving complex security challenges through CTFs and continuous learning.
-          </p>
-          <div class="btn-group">
-            <a href="#contact" class="btn btn-primary">Get In Touch <i class="ph-bold ph-arrow-right"></i></a>
-            <a href="#" onclick="window.print(); return false;" class="btn btn-secondary">
-              <i class="ph-bold ph-file-pdf" style="font-size: 1.2rem;"></i> Download Resume
-            </a>
-          </div>
-
-          <!-- Hero Stats (Combined) -->
-          <div class="hero-stats">
-            <a href="#education" class="hero-stat-item" title="View Education">
-              <span class="stat-num">3.74</span>
-              <span class="stat-label">CGPA</span>
-            </a>
-            <a href="#experience" class="hero-stat-item" title="View Experience">
-              <span class="stat-num">6+</span>
-              <span class="stat-label">CTFs</span>
-            </a>
-            <a href="#certifications" class="hero-stat-item" title="View Certifications">
-              <span class="stat-num">4</span>
-              <span class="stat-label">Certs</span>
-            </a>
-            <a href="#skills" class="hero-stat-item" title="View Skills">
-              <span class="stat-num">3</span>
-              <span class="stat-label">Langs</span>
-            </a>
-          </div>
-
-        </div>
-
-        <div class="profile-container fade-up">
-          <div class="profile-ring"></div>
-          <div class="profile-img-box">
-            <!-- Ensure your image is named 'profile.jpg' and is in the same folder -->
-            <img src="profile.jpg" alt="Sau Cheng Hao Profile" onerror="this.src='https://ui-avatars.com/api/?name=Sau+Cheng+Hao&background=0D8ABC&color=fff&size=512'">
-          </div>
-        </div>
-      </div>
+  <main>
+    <section id="top" class="hero">
+      <h1 class="name">
+        <span class="row">Sau</span>
+        <span class="row">Cheng</span>
+        <span class="row">Hao</span>
+      </h1>
+      <p class="hero-about"><strong>Pursuing a career in governance, risk and compliance.</strong></p>
+      <p class="hero-links">
+        <a class="hero-go" href="#journey">Start the tour</a>
+        <a class="resume" href="./Resume_Sau_Cheng_Hao.pdf" download>Download resume</a>
+      </p>
     </section>
 
-    <!-- About Section -->
-    <section id="about" class="fade-up">
-      <h2 class="section-title">About Me</h2>
-      <div class="card">
-        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 24px;">
-          An ambitious and perceptive individual who is enthusiastic about the prospect of applying my knowledge and gaining insight from experienced professionals. I am confident that I can make a meaningful contribution to any organization if provided the opportunity. Furthermore, I am highly motivated to complete any task that is assigned to me with the uttermost effort.
-        </p>
-        <div style="display: flex; gap: 40px; flex-wrap: wrap; border-top: 1px solid var(--border-color); padding-top: 24px;">
-          <div>
-            <div style="color: var(--accent-cyan); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Location</div>
-            <div>Rawang, Selangor, Malaysia</div>
-          </div>
-          <div>
-            <div style="color: var(--accent-cyan); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Email</div>
-            <div>chenghao2468@gmail.com</div>
-          </div>
-          <div>
-            <div style="color: var(--accent-cyan); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Phone</div>
-            <div>+60 18-2901-730</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Education Section -->
-    <section id="education" class="fade-up">
-      <h2 class="section-title">Education</h2>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">2024 - 2027</span>
-            <h3>BSc (Hons) Computer Science</h3>
-            <div class="card-subtitle">Asia Pacific University (APU)</div>
-            <div class="distinction-badge">
-              <i class="ph-fill ph-medal"></i> First Class High Distinction
-            </div>
-          </div>
-          <ul>
-            <li>Specialism: Cyber Security</li>
-            <li>Current CGPA: 3.74</li>
-            <li>APU Malaysian Scholarships</li>
+    <section id="journey" aria-label="Career tour">
+      <div class="captions">
+        <article class="stop">
+          <h2>Degree at APU</h2>
+          <p class="lede">BSc (Hons) Computer Science, specialising in Cyber Security. July 2024 to July 2027.</p>
+          <p class="figure"><strong>3.77</strong> current CGPA</p>
+          <ul class="plain">
+            <li>APU Malaysian Scholarship</li>
             <li>Vice Chancellor's List</li>
+            <li>Foundation in Computing, CGPA 3.82</li>
           </ul>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">2023 - 2024</span>
-            <h3>Foundation in Computing</h3>
-            <div class="card-subtitle">Asia Pacific University (APU)</div>
-          </div>
-          <ul>
-            <li>CGPA: 3.86</li>
-            <li>APU Malaysian Scholarships</li>
-            <li>Merit Awards</li>
-          </ul>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">2018 - 2023</span>
-            <h3>Sijil Pelajaran Malaysia</h3>
-            <div class="card-subtitle">Sri KDU Secondary School</div>
-          </div>
-          <ul>
-            <li>Results: 9 As</li>
-            <li>Active in Co-curricular activities</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Experience Section -->
-    <section id="experience" class="fade-up">
-      <h2 class="section-title">Experience & Activities</h2>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">2025 - 2026</span>
-            <h3>CTF Competitions</h3>
-            <div class="card-subtitle">Various Organizers</div>
-          </div>
-          <ul>
-            <li>Participated in CYNX CTF, SunCTF, Siber Siaga, BOH 2025</li>
+        </article>
+        <article class="stop">
+          <h2>CTF competitions</h2>
+          <p class="lede">One flag for each competition. Seeing how systems break helps me judge whether a control would hold.</p>
+          <ol class="cues">
+            <li>CYNX CTF</li>
+            <li>SunCTF</li>
+            <li>Siber Siaga</li>
+            <li>BattleOfHackers 2025</li>
+            <li>BarqSec CTF</li>
             <li>Intervarsity Forensics Challenge</li>
-            <li>Practical Python scripting & Network Analysis</li>
-            <li>Team-based problem solving under pressure</li>
-          </ul>
-        </div>
+          </ol>
+        </article>
+        <article class="stop">
+          <h2>Cloud risk assessment</h2>
+          <p class="lede">At EY, I evaluated a financial institution's cloud governance against BNM RMiT Appendix 10.</p>
+          <ol class="cues">
+            <li>10+ internal policy documents mapped</li>
+            <li>Evidence assessed against Parts A and B</li>
+            <li>Compliance gaps identified</li>
+            <li>Findings to inform remediation priorities</li>
+          </ol>
+        </article>
+        <article class="stop">
+          <h2>Regulatory audit support</h2>
+          <p class="lede">At EY, I helped a financial institution prepare for audit against BNM RMiT Section B and the NACSA Cybersecurity Code of Practice.</p>
+          <ol class="cues">
+            <li>Requirements analysed clause by clause</li>
+            <li>Expected controls defined for each</li>
+            <li>Evidence requirements set out</li>
+          </ol>
+        </article>
+        <article class="stop">
+          <h2>IT controls attestation</h2>
+          <p class="lede">At EY, I did on-site fieldwork at an insurance company, assessing controls against BNM RMiT Appendix 7 Part D.</p>
+          <ol class="cues">
+            <li>IT policies reviewed</li>
+            <li>Disaster Recovery Plans reviewed</li>
+            <li>Business continuity documents reviewed</li>
+            <li>Design and operation of controls assessed</li>
+          </ol>
+        </article>
+      </div>
+    </section>
 
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">Aug 2024</span>
-            <h3>Booth Administrator</h3>
-            <div class="card-subtitle">APU Merdeka Fiesta</div>
-          </div>
+    <section id="method">
+      <h2>From requirement to evidence</h2>
+      <p class="method-intro">This is how I work through a requirement. Pick a topic.</p>
+      <div class="topics" role="group" aria-label="Topic">
+        <button type="button" aria-pressed="true" data-topic="access">Access control</button>
+        <button type="button" aria-pressed="false" data-topic="continuity">Business continuity</button>
+        <button type="button" aria-pressed="false" data-topic="cloud">Cloud services</button>
+      </div>
+      <ol class="chain" aria-live="polite">
+        <li><h3>Requirement</h3><p data-part="0">Only authorised people can reach critical systems.</p></li>
+        <li><h3>Expected control</h3><p data-part="1">Access is approved before it is granted, reviewed on a schedule, and removed when someone leaves.</p></li>
+        <li><h3>Evidence</h3><p data-part="2">Approval records, the latest access review with sign-off, and a leavers list matched to disabled accounts.</p></li>
+        <li><h3>What I would test</h3><p data-part="3">Pick a sample of leavers. Was each account disabled on time?</p></li>
+      </ol>
+      <p class="note">Simplified examples I use to explain the approach. They are not client work or quotes from a regulation.</p>
+    </section>
+
+    <section id="end">
+      <h2>Looking for a role in GRC</h2>
+      <div class="skills">
+        <div class="lead">
+          <h3>Governance, risk and compliance</h3>
           <ul>
-            <li>Managed high-traffic mini basketball booth</li>
-            <li>Coordinated with event organizers</li>
-            <li>Demonstrated exceptional communication skills</li>
+            <li>BNM RMiT</li>
+            <li>NACSA Code of Practice</li>
+            <li>IT controls assessment</li>
+            <li>Cloud governance review</li>
+            <li>Audit workplans</li>
+            <li>Evidence mapping</li>
           </ul>
         </div>
-
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">Feb 2024</span>
-            <h3>Health Screening Volunteer</h3>
-            <div class="card-subtitle">APU Health Event</div>
-          </div>
-          <ul>
-            <li>Assisted participants with health forms</li>
-            <li>Managed queue systems and equipment</li>
-            <li>Ensured smooth event flow</li>
-          </ul>
-        </div>
+        <dl>
+          <div><dt>Consulting</dt><dd>Regulatory document review, client slides and meeting minutes, workplan documentation</dd></div>
+          <div><dt>Technical</dt><dd>Kali Linux, Wireshark, Nmap, Autopsy, Volatility, Binwalk, RHEL, Cisco Packet Tracer</dd></div>
+          <div><dt>Training</dt><dd>Red Hat System Administration I and II (RH124, RH134). Cisco CCNA: Introduction to Networks; Switching, Routing, and Wireless Essentials</dd></div>
+          <div><dt>Community</dt><dd>Marketing Specialist, FSEC-SS Cybersecurity Club, 2026 to 2027</dd></div>
+          <div><dt>Languages</dt><dd>English, Bahasa Malaysia, Mandarin</dd></div>
+        </dl>
       </div>
+      <p class="contact">
+        <a href="mailto:chenghao2468@gmail.com">Email me</a>
+        <a class="resume" href="./Resume_Sau_Cheng_Hao.pdf" download>Download resume</a>
+        <a href="https://www.linkedin.com/in/sau-cheng-hao" rel="noopener">LinkedIn</a>
+        <button id="replay" type="button" hidden>Replay the intro</button>
+      </p>
     </section>
+  </main>
 
-    <!-- Skills Section -->
-    <section id="skills" class="fade-up">
-      <h2 class="section-title">Technical Skills</h2>
-      <div class="skills-wrapper">
-        <div class="skill-card">
-          <i class="skill-icon ph-duotone ph-code"></i>
-          <h4>Programming</h4>
-          <div class="skill-tags">
-            <span class="tag">Python</span>
-            <span class="tag">Java</span>
-            <span class="tag">C#</span>
-            <span class="tag">Assembly</span>
-            <span class="tag">HTML/CSS</span>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <i class="skill-icon ph-duotone ph-shield-check"></i>
-          <h4>Security Tools</h4>
-          <div class="skill-tags">
-            <span class="tag">Kali Linux</span>
-            <span class="tag">Nmap</span>
-            <span class="tag">Wireshark</span>
-            <span class="tag">Burp Suite</span>
-            <span class="tag">Metasploit</span>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <i class="skill-icon ph-duotone ph-magnifying-glass"></i>
-          <h4>Forensics</h4>
-          <div class="skill-tags">
-            <span class="tag">Autopsy</span>
-            <span class="tag">Binwalk</span>
-            <span class="tag">Volatility</span>
-            <span class="tag">Network Analysis</span>
-          </div>
-        </div>
-
-        <div class="skill-card">
-          <i class="skill-icon ph-duotone ph-globe"></i>
-          <h4>Languages</h4>
-          <div class="skill-tags">
-            <span class="tag">English</span>
-            <span class="tag">Bahasa Malaysia</span>
-            <span class="tag">Mandarin</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Certifications -->
-    <section id="certifications" class="fade-up">
-      <h2 class="section-title">Certifications</h2>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">Red Hat</span>
-            <h3>System Administration</h3>
-            <div class="card-subtitle">RH124 & RH134 (Ver 9.3)</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">Cisco</span>
-            <h3>Intro to Networks</h3>
-            <div class="card-subtitle">CCNA Module 1</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header">
-            <span class="card-year">Cisco</span>
-            <h3>Switching & Routing</h3>
-            <div class="card-subtitle">CCNA Module 2 (Wireless Essentials)</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact" class="fade-up">
-      <h2 class="section-title">Let's Connect</h2>
-      <div class="contact-wrapper">
-        <a href="mailto:chenghao2468@gmail.com" class="contact-box">
-          <i class="contact-icon ph-duotone ph-envelope-simple"></i>
-          <h4>Email</h4>
-          <p>chenghao2468@gmail.com</p>
-        </a>
-        <a href="https://www.linkedin.com/in/sau-cheng-hao-a82a502aa/" target="_blank" class="contact-box">
-          <i class="contact-icon ph-duotone ph-linkedin-logo"></i>
-          <h4>LinkedIn</h4>
-          <p>Sau Cheng Hao</p>
-        </a>
-      </div>
-    </section>
-
-  </div>
-
-  <footer>
-    <div class="container">
-      <h3>Sau Cheng Hao</h3>
-      <p style="color: var(--text-muted); font-size: 0.9rem;">© 2025 All Rights Reserved.</p>
-      <p class="footer-quote">"Security is not a product, but a process."</p>
-    </div>
-  </footer>
-
-  <script>
-    // Mobile Menu Logic
-    const menuToggle = document.getElementById('mobile-menu');
-    const navLinks = document.querySelector('.nav-links');
-    const links = document.querySelectorAll('.nav-link');
-
-    menuToggle.addEventListener('click', () => {
-      menuToggle.classList.toggle('active');
-      navLinks.classList.toggle('active');
-    });
-
-    // Close menu when link is clicked
-    links.forEach(link => {
-      link.addEventListener('click', () => {
-        menuToggle.classList.remove('active');
-        navLinks.classList.remove('active');
-      });
-    });
-
-    // Scroll Animation (IntersectionObserver)
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: "0px 0px -50px 0px"
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, observerOptions);
-
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-
-    // Typewriter Effect
-    const texts = ["Ethical Hacking", "Digital Forensics", "Network Security", "CTF Challenges"];
-    let count = 0;
-    let index = 0;
-    let currentText = "";
-    let letter = "";
-    
-    function type() {
-      if (count === texts.length) {
-        count = 0;
-      }
-      currentText = texts[count];
-      letter = currentText.slice(0, ++index);
-      
-      document.getElementById('typewriter').textContent = letter;
-      
-      if (letter.length === currentText.length) {
-        setTimeout(() => {
-          deleteText();
-        }, 2000);
-      } else {
-        setTimeout(type, 100);
-      }
-    }
-
-    function deleteText() {
-      currentText = texts[count];
-      letter = currentText.slice(0, --index);
-      document.getElementById('typewriter').textContent = letter;
-      
-      if (index === 0) {
-        count++;
-        setTimeout(type, 500); // Pause before typing next word
-      } else {
-        setTimeout(deleteText, 50);
-      }
-    }
-
-    // Start the typing loop
-    type();
-  </script>
 </body>
 </html>
