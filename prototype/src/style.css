@@ -49,7 +49,7 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
 #bar a { text-decoration: none; padding: 10px 0; justify-self: start; }
 #bar a:last-child { justify-self: end; }
 #bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
-#bar[data-on='dark'] { color: var(--bone); }
+#bar[data-on='dark'] { color: var(--bone); background: linear-gradient(#0c0c0be6 40%, #0c0c0b00); }
 .locked #bar, #bar.away { opacity: 0; pointer-events: none; }
 #level { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; margin-left: .3em; background: var(--ink); color: var(--hazard); border-radius: 50%; }
 #bar[data-on='dark'] #level { background: var(--hazard); color: var(--ink); }
@@ -88,6 +88,13 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
 .live .cues li { color: #6b6962; transition: color .3s; }
 .live .cues li.up { color: var(--hazard); }
 
+/* Captions alternate sides, each over a fade that keeps the wall out of the text */
+.live .stop::before { content: ''; position: absolute; z-index: -1; inset: -100vh -9vw -100vh calc(var(--pad) * -1); background: linear-gradient(90deg, var(--ink) 55%, transparent); }
+@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+  .live .stop:nth-child(even) { left: auto; right: var(--pad); }
+  .live .stop:nth-child(even)::before { inset: -100vh calc(var(--pad) * -1) -100vh -9vw; background: linear-gradient(-90deg, var(--ink) 55%, transparent); }
+}
+
 /* ---------- Method ---------- */
 #method, #end { position: relative; z-index: 3; min-height: 100vh; min-height: 100svh; color: var(--ink); padding: calc(var(--bar) + 6vh) var(--pad) var(--pad); }
 #method { background: var(--hazard); }
@@ -123,8 +130,7 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
   .hero-about { position: static; width: auto; max-width: 24em; }
   .hero-links { position: static; }
   .live .stop { top: auto; bottom: 28px; width: auto; right: var(--pad); transform: translateY(var(--y, 40px)); }
-  /* Fade the scene out behind the caption so the cable never crosses the text */
-  .live .stop::before { content: ''; position: absolute; z-index: -1; inset: -64px calc(var(--pad) * -1) -80px; background: linear-gradient(transparent, var(--ink) 60px); }
+  .live .stop::before { inset: -64px calc(var(--pad) * -1) -80px; background: linear-gradient(transparent, var(--ink) 60px); }
   .stop h2 { margin-bottom: .7rem; }
   .figure { margin: .7rem 0 .4rem; }
   .plain li { padding: .3em 0; }
