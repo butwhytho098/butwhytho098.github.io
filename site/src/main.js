@@ -112,20 +112,19 @@ function start() {
   const small = Math.min(innerWidth, innerHeight) < 700;
   let ratio = Math.min(devicePixelRatio, small ? 1.5 : 2);
   renderer.setPixelRatio(ratio);
-  renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.NeutralToneMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
 
-  const journey = createJourney(small, cueItems.map((c) => c.length));
+  const journey = createJourney(small, cueItems.map((c) => c.length), env);
   root.style.setProperty('--tour', `${journey.length + 100}vh`);
   let vault = null, opening = null;
 
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight, false);
-    vault?.resize(innerWidth / innerHeight);
+    vault?.resize(innerWidth, innerHeight);
     journey.resize(innerWidth, innerHeight);
   };
 
@@ -136,7 +135,7 @@ function start() {
   function showLock() {
     scrollTo({ top: 0, behavior: 'instant' });
     vault = createVault(env);
-    vault.resize(innerWidth / innerHeight);
+    vault.resize(innerWidth, innerHeight);
     root.classList.add('locked');
     root.style.overflow = 'hidden';
     setInert(true);
@@ -208,6 +207,7 @@ function start() {
     pointer.y += (pointer.ty - pointer.y) * ease;
 
     if (vault) {
+      if (!opening) pace(ms);                                   // never resize in the middle of the door opening
       if (root.classList.contains('opening')) updateName(time);
       canvas.style.clipPath = 'none';
       canvas.style.visibility = 'visible';
