@@ -36,9 +36,18 @@
   </div>
 
   <header id="bar">
-    <a href="#top">Sau Cheng Hao</a>
+    <a class="home" href="#top">Sau Cheng Hao</a>
     <p id="clearance">Clearance <span id="level">1</span></p>
-    <a href="#method">Skip the tour</a>
+    <button id="menu" type="button" aria-expanded="false" aria-controls="nav" hidden>Menu</button>
+    <nav id="nav" aria-label="Sections">
+      <ul>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#ctfs">CTFs</a></li>
+        <li><a href="#grc">GRC work</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#end">Contact</a></li>
+      </ul>
+    </nav>
   </header>
 
   <main>
@@ -57,7 +66,7 @@
 
     <section id="journey" aria-label="Career tour">
       <div class="captions">
-        <article class="stop">
+        <article class="stop" id="education">
           <h2>Degree at APU</h2>
           <p class="lede">BSc (Hons) Computer Science, specialising in Cyber Security. July 2024 to July 2027.</p>
           <p class="figure"><strong>3.77</strong> current CGPA</p>
@@ -67,7 +76,7 @@
             <li>Foundation in Computing, CGPA 3.82</li>
           </ul>
         </article>
-        <article class="stop">
+        <article class="stop" id="ctfs">
           <h2>CTF competitions</h2>
           <p class="lede">One flag for each competition. Seeing how systems break helps me judge whether a control would hold.</p>
           <ol class="cues">
@@ -79,7 +88,7 @@
             <li>Intervarsity Forensics Challenge</li>
           </ol>
         </article>
-        <article class="stop">
+        <article class="stop" id="grc">
           <h2>Cloud risk assessment</h2>
           <p class="lede">At EY, I evaluated a financial institution's cloud governance against BNM RMiT Appendix 10.</p>
           <ol class="cues">

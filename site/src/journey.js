@@ -191,6 +191,13 @@ export function createJourney(small, cueCounts, env) {
       eased = q = p * length;
       stops.forEach((_, i) => { intro[i] = Number(i ? local(i) > -0.12 : q > 1); raised[i] = cueGoal(i); });
     },
+    /** Arrive at stop i as if from the level above, so its door still opens. */
+    jump(i) {
+      this.snap(Math.max(0, i * LEG - 22) / length);
+      for (let n = i; n < N; n++) intro[n] = raised[n] = 0;
+    },
+    /** Scroll position, 0 to 1, at which every caption line of stop i is lit. */
+    seat: (i) => (i * LEG + DWELL * 0.88) / length,
     /** Draw everything once so nothing has to load in the middle of the tour. */
     warm(renderer) {
       const shown = [], culled = [];
