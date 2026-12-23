@@ -161,7 +161,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 } catch { /* static page */ }
-if (renderer) start();
+if (renderer) start(); else root.classList.remove('boot');
 
 function start() {
   root.classList.add('live');
@@ -261,9 +261,16 @@ function start() {
   resize();
   journey.update(0, 0, 0, pointer, reduced, false);
   journey.warm(renderer);
+  // Uncover the page now, so it can scroll and take focus. The first render still lands before the next paint.
+  const covered = root.classList.contains('boot'), uncover = () => root.classList.remove('boot');
   const linked = stops.find((s) => `#${s.id}` === location.hash);
-  if (linked) requestAnimationFrame(() => land(linked));
-  else if (!reduced && !location.hash && scrollY < 10) showLock();
+  if (linked) {
+    // Browsers scroll to a link's target themselves once the page has loaded, so go after that.
+    const arrive = () => requestAnimationFrame(() => requestAnimationFrame(() => { uncover(); land(linked); }));
+    if (document.readyState === 'complete') arrive(); else addEventListener('load', arrive, { once: true });
+  } else uncover();
+  // If the page has already been shown, leave it alone rather than drop a vault door on it.
+  if (!reduced && !location.hash && scrollY < 10 && covered) showLock();
 
   let last = performance.now();
   renderer.setAnimationLoop((now) => {

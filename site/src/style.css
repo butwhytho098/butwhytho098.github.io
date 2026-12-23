@@ -31,6 +31,13 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: none; }
 .live #stage { display: block; }
 
+/* ---------- Loading ---------- */
+.boot { overflow: hidden; }
+.boot body, .boot #stage { visibility: hidden !important; }
+.boot::after { content: ''; position: fixed; inset: 0; margin: auto; width: 56px; height: 56px; border: 9px solid var(--hazard); border-right-color: #ffc80033; border-radius: 50%; opacity: 0; animation: wait-in .3s .5s forwards, wait-spin 1s linear infinite; }
+@keyframes wait-in { to { opacity: 1; } }
+@keyframes wait-spin { to { transform: rotate(1turn); } }
+
 /* ---------- Lock ---------- */
 #lock { position: fixed; inset: 0; z-index: 10; }
 #lock[hidden] { display: none; }
@@ -54,7 +61,9 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
 #nav ul { display: flex; flex-wrap: wrap; gap: 4px; }
 #nav a { display: block; padding: 9px 14px; }
 .home { padding: 10px 0; }
-.js #bar { position: fixed; z-index: 6; inset: 0 0 auto; height: var(--bar); padding: 0 var(--pad); flex-wrap: nowrap; transition: opacity .5s; }
+.js #bar { position: fixed; z-index: 6; inset: 0 0 auto; height: var(--bar); padding: 0 var(--pad); flex-wrap: nowrap; }
+/* Fades in after the vault, but never fades out in front of it */
+html:not(.locked) #bar { transition: opacity .5s; }
 .js #nav { margin-left: auto; margin-right: -14px; }
 #bar[data-on='bone'] { background: var(--bone); }
 #bar[data-on='dark'] { color: var(--bone); background: linear-gradient(#0c0c0bf2 45%, #0c0c0b00); }
@@ -199,4 +208,5 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
+  .boot::after { animation: wait-in 0s .5s forwards; }
 }
