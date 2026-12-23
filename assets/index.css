@@ -89,7 +89,7 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
 
 /* Captions alternate sides, each over a fade that keeps the wall out of the text */
 .live .stop::before { content: ''; position: absolute; z-index: -1; inset: -100vh -9vw -100vh calc(var(--pad) * -1); background: linear-gradient(90deg, var(--ink) calc(100% - 11vw), transparent); }
-@media (min-width: 761px) and (min-aspect-ratio: 1/1) {
+@media (min-width: 561px) and (min-aspect-ratio: 1/1) {
   .live .stop:nth-child(even) { left: auto; right: var(--pad); }
   .live .stop:nth-child(even)::before { inset: -100vh calc(var(--pad) * -1) -100vh -9vw; background: linear-gradient(-90deg, var(--ink) calc(100% - 11vw), transparent); }
 }
@@ -122,7 +122,7 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
 .contact > :first-child, .contact > :hover { background: var(--ink); color: var(--hazard); }
 .contact > [hidden] { display: none; }
 
-@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+@media (max-width: 560px), (max-aspect-ratio: 1/1) {
   .hero { align-content: space-between; gap: 28px; }
   .name { font-size: min(18svh, 18.5vw); row-gap: 2.5svh; }
   .row:nth-child(n) { justify-self: start; }
@@ -134,6 +134,8 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
   .figure { margin: .7rem 0 .4rem; }
   .plain li { padding: .3em 0; }
   .cues { margin-top: .7rem; font-size: 1rem; }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .skills { grid-template-columns: 1fr; }
   .chain { grid-template-columns: 1fr; }
   .chain li { min-height: 0; padding: 20px; }
@@ -153,7 +155,13 @@ h1, h2 { font-weight: 900; font-stretch: 125%; line-height: .9; letter-spacing: 
   .live .cues { margin-top: .5rem; font-size: .9rem; line-height: 1.45; }
 }
 @media (max-height: 600px) and (max-aspect-ratio: 1/1) { .live .stop { bottom: 16px; } }
-@media (max-height: 480px) and (min-aspect-ratio: 1/1) { .live .stop { top: calc(50% + 24px); } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .live .stop { top: calc(50% + 24px); }
+  .name { font-size: min(25svh, 14.5vw); }
+  .hero-about { top: calc(var(--bar) - 4px); font-size: .85rem; }
+  .hero-links { gap: 4px 16px; font-size: .9rem; }
+  .hero-go { padding: 12px 16px; font-size: 1em; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

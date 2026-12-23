@@ -110,7 +110,8 @@ if (renderer) start();
 function start() {
   root.classList.add('live');
   const small = Math.min(innerWidth, innerHeight) < 700;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
+  let ratio = Math.min(devicePixelRatio, small ? 1.5 : 2);
+  renderer.setPixelRatio(ratio);
   renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -120,7 +121,7 @@ function start() {
 
   const journey = createJourney(small, cueItems.map((c) => c.length));
   root.style.setProperty('--tour', `${journey.length + 100}vh`);
-  let vault = null, opening = null, progress = 0;
+  let vault = null, opening = null;
 
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight, false);
@@ -179,15 +180,32 @@ function start() {
     if (e.pointerType === 'mouse') { pointer.px = e.clientX; pointer.py = e.clientY; }
   });
 
-  if (!reduced && !location.hash && scrollY < 10) showLock();
+  /* If frames keep arriving late, draw fewer pixels rather than fewer frames */
+  let slow = 0, frames = 0;
+  function pace(ms) {
+    if (ms > 250) return;                                       // tab was in the background
+    slow += ms; frames++;
+    if (frames < 40) return;
+    const mean = slow / frames;
+    slow = frames = 0;
+    if (mean < 21 || ratio <= 0.8) return;
+    ratio = Math.max(0.8, ratio * 0.8);
+    renderer.setPixelRatio(ratio);
+    resize();
+  }
+
   resize();
+  journey.update(0, 0, 0, pointer, reduced, false);
+  journey.warm(renderer);
+  if (!reduced && !location.hash && scrollY < 10) showLock();
 
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
-    const dt = Math.min(0.05, (now - last) / 1000), time = now / 1000;
+    const ms = now - last, dt = Math.min(0.05, ms / 1000), time = now / 1000;
     last = now;
-    pointer.x += (pointer.tx - pointer.x) * 0.06;
-    pointer.y += (pointer.ty - pointer.y) * 0.06;
+    const ease = 1 - Math.exp(-dt * 3.7);
+    pointer.x += (pointer.tx - pointer.x) * ease;
+    pointer.y += (pointer.ty - pointer.y) * ease;
 
     if (vault) {
       if (root.classList.contains('opening')) updateName(time);
@@ -207,13 +225,13 @@ function start() {
 
     const visible = j.top < innerHeight && e.top > 0;
     canvas.style.visibility = visible ? 'visible' : 'hidden';
-    if (!visible) return;
+    const goal = clamp(-j.top / (j.height - innerHeight));
+    if (!visible) { journey.snap(goal); slow = frames = 0; return; }
+    if (!reduced) pace(ms);
     // The scene is uncovered by the hero's edge as it scrolls away.
     canvas.style.clipPath = `inset(${Math.max(0, j.top)}px 0 0 0)`;
-    const goal = clamp(-j.top / (j.height - innerHeight));
-    progress = reduced ? goal : progress + (goal - progress) * (1 - Math.exp(-dt * 7));
 
-    const { show, raised, at } = journey.update(progress, time, reduced ? { x: 0, y: 0 } : pointer, reduced);
+    const { show, raised, at } = journey.update(goal, dt, time, reduced ? { x: 0, y: 0 } : pointer, reduced, j.top < innerHeight * 0.25);
     stops.forEach((s, i) => {
       s.style.setProperty('--o', show[i].toFixed(3));
       s.style.setProperty('--y', reduced ? '0px' : `${((1 - show[i]) * 40).toFixed(1)}px`);
