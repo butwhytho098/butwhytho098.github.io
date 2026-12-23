@@ -8,10 +8,66 @@ import { clamp, reduced } from './util.js';
 const $ = (s) => document.querySelector(s);
 const root = document.documentElement;
 const canvas = $('#stage'), bar = $('#bar'), level = $('#level');
-const hero = $('#top'), journeyEl = $('#journey'), afterEl = $('#method');
+const hero = $('#top'), journeyEl = $('#journey'), afterEl = $('#method'), endEl = $('#end');
 const stops = [...document.querySelectorAll('.stop')];
 const cueItems = stops.map((s) => [...s.querySelectorAll('.cues li')]);
 const pointer = { x: 0, y: 0, tx: 0, ty: 0, px: -1, py: -1 };
+
+/* ---------- Section links ---------- */
+const menu = $('#menu'), navLinks = [...document.querySelectorAll('#nav a')];
+const phone = matchMedia('(max-width: 860px)');
+const setMenu = (open) => {
+  root.classList.toggle('menu-open', open);
+  menu.setAttribute('aria-expanded', open);
+  menu.textContent = open ? 'Close' : 'Menu';
+  $('main').inert = open;
+};
+root.classList.add('js');
+menu.hidden = false;
+menu.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { setMenu(false); menu.focus(); } });
+phone.addEventListener('change', () => setMenu(false));
+
+const shutter = document.createElement('div');
+shutter.id = 'shutter';
+document.body.append(shutter);
+let toStop = null, sweep = null;                                // toStop is set once the 3D tour is running
+function land(target) {
+  const i = stops.indexOf(target);
+  if (i >= 0 && toStop) toStop(i); else target.scrollIntoView({ behavior: 'instant' });
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+}
+/** Jump behind a shutter, so the page never races past everything in between. */
+function go(target) {
+  setMenu(false);
+  if (reduced) { land(target); return; }
+  sweep?.kill();
+  sweep = gsap.timeline()
+    .set(shutter, { yPercent: -101, visibility: 'visible' })
+    .to(shutter, { yPercent: 0, duration: 0.3, ease: 'power3.in' })
+    .add(() => land(target))
+    .to(shutter, { yPercent: 101, duration: 0.45, ease: 'power3.out' }, '+=0.08')
+    .set(shutter, { visibility: 'hidden' });
+}
+document.querySelectorAll('#bar a').forEach((a) => a.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  if (location.hash !== a.hash) history.pushState(null, '', a.hash);
+  go($(a.hash));
+}));
+// Back and forward: a drawer has no fixed place on the page, so find it again.
+addEventListener('popstate', () => {
+  const target = stops.find((s) => s.id && `#${s.id}` === location.hash);
+  if (target) requestAnimationFrame(() => requestAnimationFrame(() => land(target)));
+});
+const SECTION = ['#education', '#ctfs', '#grc', '#grc', '#grc'];  // the link that covers each stop
+let here = '';
+function mark(hash) {
+  if (hash === here) return;
+  here = hash;
+  navLinks.forEach((a) => { if (a.hash === hash) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+}
 
 /* ---------- Requirement to evidence ---------- */
 const TOPICS = {
@@ -105,27 +161,35 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 } catch { /* static page */ }
-if (renderer) start();
+if (renderer) start(); else root.classList.remove('boot');
 
 function start() {
   root.classList.add('live');
   const small = Math.min(innerWidth, innerHeight) < 700;
   let ratio = Math.min(devicePixelRatio, small ? 1.5 : 2);
   renderer.setPixelRatio(ratio);
-  renderer.localClippingEnabled = true;
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.NeutralToneMapping;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
 
-  const journey = createJourney(small, cueItems.map((c) => c.length));
+  const journey = createJourney(small, cueItems.map((c) => c.length), env);
   root.style.setProperty('--tour', `${journey.length + 100}vh`);
-  let vault = null, opening = null;
+  let vault = null, opening = null, level3d = 0;
+  const setLevel = (n) => {
+    level3d = n;
+    if (level.textContent !== String(n + 1)) level.textContent = n + 1;
+  };
+  toStop = (i) => {
+    const top = journeyEl.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + (journeyEl.offsetHeight - innerHeight) * journey.seat(i), behavior: 'instant' });
+    journey.jump(i);
+  };
 
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight, false);
-    vault?.resize(innerWidth / innerHeight);
+    vault?.resize(innerWidth, innerHeight);
     journey.resize(innerWidth, innerHeight);
   };
 
@@ -136,7 +200,7 @@ function start() {
   function showLock() {
     scrollTo({ top: 0, behavior: 'instant' });
     vault = createVault(env);
-    vault.resize(innerWidth / innerHeight);
+    vault.resize(innerWidth, innerHeight);
     root.classList.add('locked');
     root.style.overflow = 'hidden';
     setInert(true);
@@ -197,7 +261,16 @@ function start() {
   resize();
   journey.update(0, 0, 0, pointer, reduced, false);
   journey.warm(renderer);
-  if (!reduced && !location.hash && scrollY < 10) showLock();
+  // Uncover the page now, so it can scroll and take focus. The first render still lands before the next paint.
+  const covered = root.classList.contains('boot'), uncover = () => root.classList.remove('boot');
+  const linked = stops.find((s) => `#${s.id}` === location.hash);
+  if (linked) {
+    // Browsers scroll to a link's target themselves once the page has loaded, so go after that.
+    const arrive = () => requestAnimationFrame(() => requestAnimationFrame(() => { uncover(); land(linked); }));
+    if (document.readyState === 'complete') arrive(); else addEventListener('load', arrive, { once: true });
+  } else uncover();
+  // If the page has already been shown, leave it alone rather than drop a vault door on it.
+  if (!reduced && !location.hash && scrollY < 10 && covered) showLock();
 
   let last = performance.now();
   renderer.setAnimationLoop((now) => {
@@ -208,6 +281,7 @@ function start() {
     pointer.y += (pointer.ty - pointer.y) * ease;
 
     if (vault) {
+      if (!opening) pace(ms);                                   // never resize in the middle of the door opening
       if (root.classList.contains('opening')) updateName(time);
       canvas.style.clipPath = 'none';
       canvas.style.visibility = 'visible';
@@ -218,15 +292,15 @@ function start() {
     }
 
     const j = journeyEl.getBoundingClientRect(), e = afterEl.getBoundingClientRect();
-    const mid = 32;
-    bar.dataset.on = j.top <= mid && e.top > mid ? 'dark' : 'light';
-    bar.classList.toggle('away', (scrollY > 24 && j.top > mid) || e.top < -24);   // keep clear of the big type
+    const end = endEl.getBoundingClientRect().top, mid = 32, half = innerHeight / 2;
+    bar.dataset.on = j.top > mid || (e.top <= mid && end > mid) ? 'yellow' : end <= mid ? 'bone' : 'dark';
+    mark(end <= half ? '#end' : e.top <= half ? '#method' : j.top <= half ? SECTION[Math.max(0, level3d - 1)] : '');
     if (hero.getBoundingClientRect().bottom > 0 && !reduced) updateName(time);
 
     const visible = j.top < innerHeight && e.top > 0;
     canvas.style.visibility = visible ? 'visible' : 'hidden';
     const goal = clamp(-j.top / (j.height - innerHeight));
-    if (!visible) { journey.snap(goal); slow = frames = 0; return; }
+    if (!visible) { journey.snap(goal); setLevel(goal > 0 ? stops.length : 0); slow = frames = 0; return; }
     if (!reduced) pace(ms);
     // The scene is uncovered by the hero's edge as it scrolls away.
     canvas.style.clipPath = `inset(${Math.max(0, j.top)}px 0 0 0)`;
@@ -240,8 +314,7 @@ function start() {
       headings[i].on = on;
       cueItems[i].forEach((li, c) => li.classList.toggle('up', raised[i] > c + 0.3));
     });
-    const lv = String(at + 1);
-    if (level.textContent !== lv) level.textContent = lv;
+    setLevel(at);
 
     renderer.render(journey.scene, journey.camera);
   });

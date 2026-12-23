@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { boxGeometry, boxMaterial, hash } from './boxes.js';
 import { degree, ctf, cloud, scales, switches, TRAY } from './models.js';
 import { clamp, lerp, span, smooth, outCubic, INK, BONE, HAZARD } from './util.js';
 
 const TAU = Math.PI * 2, FOV = 34;
 // The shaft: rings of deposit boxes. Each stop replaces a block of 5 by 6 boxes with a door.
 const R = 18, COLS = 54, ROW = 1.4, STEP_A = TAU / COLS;
+const BAND = 5;                                       // row of every 12 that is a light band
 const TURN = 15 * STEP_A, DROP = 12 * ROW;           // per stop
 const OPEN_A = 2.5 * STEP_A, OPEN_H = 3 * ROW, FACE = R * Math.cos(OPEN_A);
 const OPEN_W = 2 * R * Math.sin(OPEN_A);
@@ -16,23 +17,10 @@ const DWELL_SPEED = 130, TRAVEL_SPEED = 45;           // vh per second, faster w
 const INTRO = 2;                                      // seconds for door, drawer and build
 const CUES = 1.6;                                     // least seconds for a full set of caption lines
 
-const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-
 function boxWall(small) {
-  const tint = (geo, hex) => {
-    const c = new THREE.Color(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) c.toArray(a, i * 3);
-    return geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
-  };
-  const w = STEP_A * R;
-  const geo = mergeGeometries([
-    tint(new THREE.BoxGeometry(w - 0.1, ROW - 0.1, 1.4).translate(0, 0, -0.7), 0x727275),
-    tint(new THREE.BoxGeometry(w - 0.42, ROW - 0.42, 0.06), 0x5b5b5f),
-    tint(new THREE.BoxGeometry(0.62, 0.24, 0.08).translate(-0.35, 0.2, 0.02), 0xc4c1b6),
-    tint(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 10).rotateX(Math.PI / 2).translate(0.55, -0.12, 0.04), 0x111112),
-  ]);
+  const geo = boxGeometry(STEP_A * R, ROW);
   const cols = 27, rows = small ? 40 : 24;
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.1 }), cols * rows);
+  const mesh = new THREE.InstancedMesh(geo, boxMaterial(), cols * rows);
   mesh.frustumCulled = false;
   mesh.castShadow = mesh.receiveShadow = true;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
@@ -47,6 +35,7 @@ function boxWall(small) {
       for (let r = r0; r < r0 + rows; r++) {
         const by = (r + 0.5) * ROW;
         const stop = clamp(Math.round(-by / DROP), 0, count - 1), dy = by + stop * DROP;
+        if ((((r % 12) + 12) % 12) === BAND) continue;              // a light band runs here
         for (let c = c0; c < c0 + cols; c++) {
           const a = c * STEP_A, da = a - stop * TURN;
           if (Math.abs(da) < OPEN_A && Math.abs(dy) < OPEN_H) continue;
@@ -96,10 +85,12 @@ function numberPlate(n) {
   return map;
 }
 
-export function createJourney(small, cueCounts) {
+export function createJourney(small, cueCounts, env) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(INK);
   scene.fog = new THREE.Fog(INK, 20, 60);
+  scene.environment = env;
+  scene.environmentIntensity = 0.35;
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 400);
 
   scene.add(new THREE.HemisphereLight(0xf2f3f7, 0x26262b, 1));
@@ -112,6 +103,18 @@ export function createJourney(small, cueCounts) {
 
   const wall = boxWall(small);
   scene.add(wall.mesh);
+
+  // Between levels a lit steel band runs round the shaft in place of one row.
+  const bandSteel = new THREE.MeshStandardMaterial({ color: 0x4a4a4e, roughness: 0.4, metalness: 0.6, side: THREE.BackSide });
+  const bandLight = new THREE.MeshBasicMaterial({ color: 0xfff1c4, side: THREE.BackSide });
+  for (let i = -1; i <= 5; i++) {
+    const y = -i * DROP + (BAND - 12 + 0.5) * ROW;
+    const steel = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.1, R - 0.1, ROW, 108, 1, true), bandSteel);
+    const strip = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.16, R - 0.16, 0.16, 108, 1, true), bandLight);
+    steel.position.y = strip.position.y = y;
+    steel.receiveShadow = true;
+    scene.add(steel, strip);
+  }
 
   const inside = new THREE.MeshStandardMaterial({ color: 0x222225, roughness: 0.9, side: THREE.BackSide });
   const rim = new THREE.MeshBasicMaterial({ color: HAZARD });
@@ -188,6 +191,13 @@ export function createJourney(small, cueCounts) {
       eased = q = p * length;
       stops.forEach((_, i) => { intro[i] = Number(i ? local(i) > -0.12 : q > 1); raised[i] = cueGoal(i); });
     },
+    /** Arrive at stop i as if from the level above, so its door still opens. */
+    jump(i) {
+      this.snap(Math.max(0, i * LEG - 22) / length);
+      for (let n = i; n < N; n++) intro[n] = raised[n] = 0;
+    },
+    /** Scroll position, 0 to 1, at which every caption line of stop i is lit. */
+    seat: (i) => (i * LEG + DWELL * 0.88) / length,
     /** Draw everything once so nothing has to load in the middle of the tour. */
     warm(renderer) {
       const shown = [], culled = [];
