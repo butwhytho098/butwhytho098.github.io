@@ -11,6 +11,10 @@ const OPEN_A = 2.5 * STEP_A, OPEN_H = 3 * ROW, FACE = R * Math.cos(OPEN_A);
 const OPEN_W = 2 * R * Math.sin(OPEN_A);
 // Scroll distances in vh
 const DWELL = 120, TRAVEL = 60, LEG = DWELL + TRAVEL;
+// Scrolling says where to go; these say how fast things may get there.
+const DWELL_SPEED = 130, TRAVEL_SPEED = 45;           // vh per second, faster when far behind
+const INTRO = 2;                                      // seconds for door, drawer and build
+const CUES = 1.6;                                     // least seconds for a full set of caption lines
 
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -143,26 +147,70 @@ export function createJourney(small, cueCounts) {
 
   const target = new THREE.Vector3();
   let dist = 24, wide = true, vw = 1, vh = 1;
+  let eased = 0, q = 0;                                      // smoothed scroll, then camera position
+  const intro = stops.map(() => 0), raised = stops.map(() => 0);
+  const local = (i) => (q - i * LEG) / DWELL;                // 0 to 1 while stopped at i
+  const cueGoal = (i) => span(local(i), 0.3, 0.85) * cueCounts[i];
+  const toward = (v, goal, step) => v + clamp(goal - v, -step, step);
+
+  /** Move the camera and each stop's own animation on by dt seconds. */
+  function advance(goal, dt, arrived) {
+    const f = 1 - Math.exp(-dt * 9);
+    eased += (goal - eased) * f;
+    const gap = eased - q, inLeg = q % LEG;
+    const travelling = q < (N - 1) * LEG && (inLeg > DWELL || (inLeg === DWELL && gap > 0));
+    const cap = (travelling ? TRAVEL_SPEED : DWELL_SPEED) * (1 + Math.abs(gap) / LEG) * dt;
+    let next = q + clamp(gap * f, -cap, cap);
+    // Do not carry dwell speed across into a camera move.
+    const edge = Math.floor(q / LEG) * LEG + DWELL;
+    if (q < edge && next > edge) next = edge;
+    q = clamp(next, 0, length);
+    stops.forEach((_, i) => {
+      const t = local(i), on = i ? t > -0.12 : arrived || q > 1;
+      intro[i] = clamp(intro[i] + (on ? dt : -dt * 1.6) / INTRO);
+      raised[i] = toward(raised[i], intro[i] > 0.85 ? cueGoal(i) : 0, (cueCounts[i] / CUES) * dt);
+    });
+  }
 
   return {
     scene, camera, length,
     resize(width, height) {
       vw = width; vh = height;
       const aspect = vw / vh, t = Math.tan((FOV * Math.PI) / 360);
-      wide = vw > 760 && aspect > 1;
+      wide = vw > 560 && aspect > 1;
       camera.aspect = aspect;
       dist = wide ? Math.max(23, 12.6 / (t * aspect)) : Math.max(26, 6.9 / (t * aspect));
       scene.fog.near = dist + 1;
       scene.fog.far = dist + 27;
     },
+    /** Jump to p with nothing left to play, for when the section is off screen. */
+    snap(p) {
+      eased = q = p * length;
+      stops.forEach((_, i) => { intro[i] = Number(i ? local(i) > -0.12 : q > 1); raised[i] = cueGoal(i); });
+    },
+    /** Draw everything once so nothing has to load in the middle of the tour. */
+    warm(renderer) {
+      const shown = [], culled = [];
+      scene.traverse((o) => {
+        if (!o.visible) { shown.push(o); o.visible = true; }
+        if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; }
+      });
+      const rt = new THREE.WebGLRenderTarget(8, 8, { samples: 4 });
+      renderer.compile(scene, camera);
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      rt.dispose();
+      shown.forEach((o) => { o.visible = false; });
+      culled.forEach((o) => { o.frustumCulled = true; });
+    },
     /** p is 0 to 1 through the section. Returns caption visibility, cue counts and the current stop. */
-    update(p, time, pointer, still) {
-      const q = p * length;
+    update(p, dt, time, pointer, still, arrived) {
+      if (still) this.snap(p); else advance(p * length, dt, arrived);
       const leg = Math.min(N - 1, Math.floor(q / LEG));
       const go = leg === N - 1 ? 0 : still ? Number(q - leg * LEG > DWELL + TRAVEL / 2) : smooth(span(q - leg * LEG, DWELL, LEG));
       const at = leg + go, near = Math.round(at);
       const arc = Math.sin(go * Math.PI);
-      const local = (i) => (q - i * LEG) / DWELL;               // 0 to 1 while stopped at i
 
       // Corkscrew down the shaft, looking out at the wall.
       const a = at * TURN, y = -at * DROP;
@@ -181,23 +229,22 @@ export function createJourney(small, cueCounts) {
       sun.target.position.copy(target);
       sun.position.set(target.x - Math.sin(a - 0.7) * 17, target.y + 19, target.z - Math.cos(a - 0.7) * 17);
 
-      const show = [], raised = [], opened = [];
+      const show = [], opened = [];
       stops.forEach(({ model, bay, doors, w }, i) => {
-        const t = local(i);
-        raised[i] = span(t, 0.36, 0.9) * cueCounts[i];
-        opened[i] = still ? 1 : i ? span(t, -0.14, 0.1) : span(t, 0, 0.14);
-        show[i] = still ? Number(i === near) : smooth(span(t, 0.03, 0.13)) * (i === N - 1 ? 1 : 1 - smooth(span(t, 1, 1.1)));
+        const t = local(i), k = still ? 1 : intro[i];
+        opened[i] = span(k, 0, 0.36);
+        show[i] = still ? Number(i === near) : smooth(span(k, 0.25, 0.5)) * (i ? smooth(span(t, -0.1, 0)) : 1) * (i === N - 1 ? 1 : 1 - smooth(span(t, 1, 1.12)));
         bay.visible = Math.abs(i - at) < 1.05;
         if (!bay.visible) return;
         const gap = smooth(opened[i]) * w * 0.52;
         doors.forEach((o, s) => { o.position.x = (s ? 1 : -1) * (w / 4 + gap); o.position.z = -0.35 * Math.min(1, opened[i] * 6); });
-        const out = still ? 1 : outCubic(i ? span(t, -0.02, 0.18) : span(t, 0.06, 0.22));
+        const out = still ? 1 : outCubic(span(k, 0.18, 0.6));
         model.group.visible = out > 0;
         model.group.position.z = lerp(-TRAY.d / 2 - 1.4, TRAY.d / 2 + 0.6, out);
-        model.update(still ? 1 : i ? span(t, 0.1, 0.34) : span(t, 0.14, 0.36), raised[i], time, still);
+        model.update(span(k, 0.4, 1), raised[i], time, still);
       });
       wall.update(a, y, time, still, N, opened);
-      return { show, raised, at: q < 8 ? 0 : near + 1 };
+      return { show, raised, at: !still && intro[0] < 0.3 ? 0 : near + 1 };
     },
   };
 }
